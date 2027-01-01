@@ -187,7 +187,7 @@ fun CallDuckTvApp(volumeTrigger: Int, currentVolume: Int) {
                         }
                     }
                     DuckFocusableButton(
-                        text = "🏠 返回首頁",
+                        text = "返回首頁",
                         fullWidth = true,
                         highlightDefault = true,
                         onClick = {
@@ -240,276 +240,260 @@ fun CallDuckTvApp(volumeTrigger: Int, currentVolume: Int) {
                                 .background(Color.White.copy(alpha = 0.2f))
                         )
                         val fraction = (currentVolume / 100f).coerceIn(0.05f, 1f)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(fraction)
-                                .height(16.dp)
-                                .clip(CircleShape)
-                                .background(DuckOrange)
-                        )
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Spacer(Modifier.weight(fraction))
-                            SwimmingDuckIcon(isQuacking = isQuacking, modifier = Modifier.size(46.dp))
-                            if (fraction < 1f) Spacer(Modifier.weight(1f - fraction))
-                        }
-                    }
-                    Spacer(Modifier.width(18.dp))
-                    Text("$currentVolume", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
+Box(
+modifier = Modifier
+.fillMaxWidth(fraction)
+.height(16.dp)
+.clip(CircleShape)
+.background(DuckOrange)
+)
+Row(modifier = Modifier.fillMaxWidth()) {
+Spacer(Modifier.weight(fraction))
+SwimmingDuckIcon(isQuacking = isQuacking, modifier = Modifier.size(46.dp))
+if (fraction < 1f) Spacer(Modifier.weight(1f - fraction))
 }
-
+}
+Spacer(Modifier.width(18.dp))
+Text("$currentVolume", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+}
+}
+}
+}
+}
 @Composable
 fun HomeScreen(
-    hdmiList: List<HdmiItem>,
-    onSelectHdmi: (HdmiItem) -> Unit,
-    onOpenDrawer: () -> Unit,
-    onLoadingApp: (String) -> Unit
+hdmiList: List,
+onSelectHdmi: (HdmiItem) -> Unit,
+onOpenDrawer: () -> Unit,
+onLoadingApp: (String) -> Unit
 ) {
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 48.dp, vertical = 32.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("IMARFLEX", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(14.dp))
-                PeekingDuckIcon(modifier = Modifier.size(48.dp), elevatedHead = true)
-                Spacer(Modifier.width(12.dp))
-                Box(
-                    modifier = Modifier
-                        .background(CardCream, RoundedCornerShape(16.dp))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                ) {
-                    Text("午安！按方向鍵一秒切訊號源", color = BgDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DuckFocusableButton(text = "訊號源清單", onClick = onOpenDrawer)
-                DuckFocusableButton(
-                    text = "Wi-Fi 網路設定",
-                    onClick = {
-                        context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(34.dp))
-        Text("訊號源快捷島", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(18.dp))
-
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            items(hdmiList) { item ->
-                var focused by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.width(265.dp).height(195.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(165.dp)
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(CardCream)
-                            .border(if (focused) 4.dp else 0.dp, DuckOrange, RoundedCornerShape(28.dp))
-                            .onFocusChanged { focused = it.isFocused }
-                            .clickable { onSelectHdmi(item) }
-                            .padding(22.dp)
-                    ) {
-                        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(item.name, color = BgDark, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                                Box(
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .clip(CircleShape)
-                                        .background(if (item.connected) LeafGreen else Color.Gray)
-                                )
-                            }
-                            Text(
-                                text = if (item.connected) "● 已連線（按確定切換）" else "○ 未接裝置",
-                                color = if (item.connected) LeafGreen else Color.Gray,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                    if (focused) {
-                        PeekingDuckIcon(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .size(64.dp),
-                            elevatedHead = true
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(30.dp))
-        Text("常用串流與設定", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(16.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            val apps = listOf(
-                "YouTube" to "com.google.android.youtube.tv",
-                "Netflix" to "com.netflix.ninja",
-                "Disney+" to "com.disney.disneyplus",
-                "系統設定" to "SETTINGS"
-            )
-            apps.forEach { (label, pkg) ->
-                DuckFocusableButton(text = label, onClick = {
-                    onLoadingApp(label)
-                    if (pkg == "SETTINGS") {
-                        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } else {
-                        val intent = context.packageManager.getLeanbackLaunchIntentForPackage(pkg)
-                            ?: context.packageManager.getLaunchIntentForPackage(pkg)
-                        if (intent != null) context.startActivity(intent)
-                    }
-                })
-            }
-        }
-    }
+val context = LocalContext.current
+Column(
+modifier = Modifier
+.fillMaxSize()
+.padding(horizontal = 48.dp, vertical = 32.dp)
+) {
+Row(
+modifier = Modifier.fillMaxWidth(),
+verticalAlignment = Alignment.CenterVertically,
+horizontalArrangement = Arrangement.SpaceBetween
+) {
+Row(verticalAlignment = Alignment.CenterVertically) {
+Text("IMARFLEX", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+Spacer(Modifier.width(14.dp))
+PeekingDuckIcon(modifier = Modifier.size(48.dp), elevatedHead = true)
+Spacer(Modifier.width(12.dp))
+Box(
+modifier = Modifier
+.background(CardCream, RoundedCornerShape(16.dp))
+.padding(horizontal = 14.dp, vertical = 6.dp)
+) {
+Text("午安！按方向鍵一秒切訊號源", color = BgDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 }
-
+}
+Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+DuckFocusableButton(text = "訊號源清單", onClick = onOpenDrawer)
+DuckFocusableButton(
+text = "Wi-Fi 網路設定",
+onClick = {
+context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+)
+}
+}
+Spacer(Modifier.height(34.dp))
+Text("訊號源快捷島", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+Spacer(Modifier.height(18.dp))
+LazyRow(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+items(hdmiList) { item ->
+var focused by remember { mutableStateOf(false) }
+Box(modifier = Modifier.width(265.dp).height(195.dp)) {
+Box(
+modifier = Modifier
+.align(Alignment.BottomCenter)
+.fillMaxWidth()
+.height(165.dp)
+.clip(RoundedCornerShape(28.dp))
+.background(CardCream)
+.border(if (focused) 4.dp else 0.dp, DuckOrange, RoundedCornerShape(28.dp))
+.onFocusChanged { focused = it.isFocused }
+.clickable { onSelectHdmi(item) }
+.padding(22.dp)
+) {
+Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+Text(item.name, color = BgDark, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+Box(
+modifier = Modifier
+.size(14.dp)
+.clip(CircleShape)
+.background(if (item.connected) LeafGreen else Color.Gray)
+)
+}
+Text(
+text = if (item.connected) "● 已連線（按確定切換）" else "○ 未接裝置",
+color = if (item.connected) LeafGreen else Color.Gray,
+fontSize = 16.sp,
+fontWeight = FontWeight.Medium
+)
+}
+}
+if (focused) {
+PeekingDuckIcon(
+modifier = Modifier
+.align(Alignment.TopCenter)
+.size(64.dp),
+elevatedHead = true
+)
+}
+}
+}
+}
+Spacer(Modifier.height(30.dp))
+Text("常用串流與設定", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+Spacer(Modifier.height(16.dp))
+Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+val apps = listOf(
+"YouTube" to "com.google.android.youtube.tv",
+"Netflix" to "com.netflix.ninja",
+"Disney+" to "com.disney.disneyplus",
+"系統設定" to "SETTINGS"
+)
+apps.forEach { (label, pkg) ->
+DuckFocusableButton(text = label, onClick = {
+onLoadingApp(label)
+if (pkg == "SETTINGS") {
+context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+} else {
+val intent = context.packageManager.getLeanbackLaunchIntentForPackage(pkg)
+?: context.packageManager.getLaunchIntentForPackage(pkg)
+if (intent != null) context.startActivity(intent)
+}
+})
+}
+}
+}
+}
 @Composable
 fun NoSignalScreen(portName: String, onAutoSwitch: () -> Unit, onBackHome: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        PeekingDuckIcon(modifier = Modifier.size(110.dp), elevatedHead = true)
-        Spacer(Modifier.height(20.dp))
-        Text("$portName 目前無訊號", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
-        Text("請確認外接裝置已開機，或直接跳轉至有訊號的孔位", color = Color.LightGray, fontSize = 20.sp)
-        Spacer(Modifier.height(32.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            DuckFocusableButton(text = "▶ 自動跳轉至有訊號孔位", highlightDefault = true, onClick = onAutoSwitch)
-            DuckFocusableButton(text = "返回首頁", onClick = onBackHome)
-        }
-    }
+Column(
+modifier = Modifier.fillMaxSize(),
+horizontalAlignment = Alignment.CenterHorizontally,
+verticalArrangement = Arrangement.Center
+) {
+PeekingDuckIcon(modifier = Modifier.size(110.dp), elevatedHead = true)
+Spacer(Modifier.height(20.dp))
+Text("$portName 目前無訊號", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+Spacer(Modifier.height(12.dp))
+Text("請確認外接裝置已開機，或直接跳轉至有訊號的孔位", color = Color.LightGray, fontSize = 20.sp)
+Spacer(Modifier.height(32.dp))
+Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+DuckFocusableButton(text = "▶ 自動跳轉至有訊號孔位", highlightDefault = true, onClick = onAutoSwitch)
+DuckFocusableButton(text = "返回首頁", onClick = onBackHome)
 }
-
+}
+}
 @Composable
 fun DuckFocusableButton(
-    text: String,
-    fullWidth: Boolean = false,
-    highlightDefault: Boolean = false,
-    onClick: () -> Unit
+text: String,
+fullWidth: Boolean = false,
+highlightDefault: Boolean = false,
+onClick: () -> Unit
 ) {
-    var focused by remember { mutableStateOf(false) }
-    val bg = if (focused || highlightDefault) DuckOrange else CardCream
-    Box(
-        modifier = Modifier
-            .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
-            .clip(RoundedCornerShape(24.dp))
-            .background(bg)
-            .border(if (focused) 3.dp else 0.dp, Color.White, RoundedCornerShape(24.dp))
-            .onFocusChanged { focused = it.isFocused }
-            .clickable { onClick() }
-            .padding(horizontal = 26.dp, vertical = 15.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, color = BgDark, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-    }
+var focused by remember { mutableStateOf(false) }
+val bg = if (focused || highlightDefault) DuckOrange else CardCream
+Box(
+modifier = Modifier
+.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
+.clip(RoundedCornerShape(24.dp))
+.background(bg)
+.border(if (focused) 3.dp else 0.dp, Color.White, RoundedCornerShape(24.dp))
+.onFocusChanged { focused = it.isFocused }
+.clickable { onClick() }
+.padding(horizontal = 26.dp, vertical = 15.dp),
+contentAlignment = Alignment.Center
+) {
+Text(text, color = BgDark, fontSize = 19.sp, fontWeight = FontWeight.Bold)
 }
-
+}
 @Composable
 fun PeekingDuckIcon(modifier: Modifier = Modifier, elevatedHead: Boolean = true) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val headOffsetY = if (elevatedHead) -h * 0.06f else 0f
-
-        drawOval(DuckOutline, Offset(w * 0.44f, h * 0.05f + headOffsetY), Size(w * 0.08f, h * 0.14f))
-        drawOval(CardCream, Offset(w * 0.45f, h * 0.07f + headOffsetY), Size(w * 0.07f, h * 0.12f))
-
-        drawOval(CardCream, Offset(w * 0.18f, h * 0.14f + headOffsetY), Size(w * 0.64f, h * 0.56f))
-        drawOval(DuckOutline, Offset(w * 0.18f, h * 0.14f + headOffsetY), Size(w * 0.64f, h * 0.56f), style = Stroke(3f))
-
-        drawCircle(DuckOutline, radius = w * 0.042f, center = Offset(w * 0.36f, h * 0.38f + headOffsetY))
-        drawCircle(DuckOutline, radius = w * 0.042f, center = Offset(w * 0.64f, h * 0.38f + headOffsetY))
-        drawCircle(CheekPink.copy(alpha = 0.7f), radius = w * 0.055f, center = Offset(w * 0.28f, h * 0.46f + headOffsetY))
-        drawCircle(CheekPink.copy(alpha = 0.7f), radius = w * 0.055f, center = Offset(w * 0.72f, h * 0.46f + headOffsetY))
-
-        drawOval(DuckOrange, Offset(w * 0.35f, h * 0.44f + headOffsetY), Size(w * 0.30f, h * 0.16f))
-        drawOval(DuckOutline, Offset(w * 0.35f, h * 0.44f + headOffsetY), Size(w * 0.30f, h * 0.16f), style = Stroke(2.5f))
-
-        val leftPaw = Path().apply {
-            moveTo(w * 0.20f, h * 0.88f)
-            lineTo(w * 0.26f, h * 0.72f)
-            lineTo(w * 0.32f, h * 0.88f)
-            lineTo(w * 0.38f, h * 0.72f)
-            lineTo(w * 0.43f, h * 0.88f)
-            close()
-        }
-        val rightPaw = Path().apply {
-            moveTo(w * 0.57f, h * 0.88f)
-            lineTo(w * 0.62f, h * 0.72f)
-            lineTo(w * 0.68f, h * 0.88f)
-            lineTo(w * 0.74f, h * 0.72f)
-            lineTo(w * 0.80f, h * 0.88f)
-            close()
-        }
-        drawPath(leftPaw, DuckOrange)
-        drawPath(leftPaw, DuckOutline, style = Stroke(2.5f))
-        drawPath(rightPaw, DuckOrange)
-        drawPath(rightPaw, DuckOutline, style = Stroke(2.5f))
-    }
+Canvas(modifier = modifier) {
+val w = size.width
+val h = size.height
+val headOffsetY = if (elevatedHead) -h * 0.06f else 0f
+drawOval(DuckOutline, Offset(w * 0.44f, h * 0.05f + headOffsetY), Size(w * 0.08f, h * 0.14f))
+drawOval(CardCream, Offset(w * 0.45f, h * 0.07f + headOffsetY), Size(w * 0.07f, h * 0.12f))
+drawOval(CardCream, Offset(w * 0.18f, h * 0.14f + headOffsetY), Size(w * 0.64f, h * 0.56f))
+drawOval(DuckOutline, Offset(w * 0.18f, h * 0.14f + headOffsetY), Size(w * 0.64f, h * 0.56f), style = Stroke(3f))
+drawCircle(DuckOutline, radius = w * 0.042f, center = Offset(w * 0.36f, h * 0.38f + headOffsetY))
+drawCircle(DuckOutline, radius = w * 0.042f, center = Offset(w * 0.64f, h * 0.38f + headOffsetY))
+drawCircle(CheekPink.copy(alpha = 0.7f), radius = w * 0.055f, center = Offset(w * 0.28f, h * 0.46f + headOffsetY))
+drawCircle(CheekPink.copy(alpha = 0.7f), radius = w * 0.055f, center = Offset(w * 0.72f, h * 0.46f + headOffsetY))
+drawOval(DuckOrange, Offset(w * 0.35f, h * 0.44f + headOffsetY), Size(w * 0.30f, h * 0.16f))
+drawOval(DuckOutline, Offset(w * 0.35f, h * 0.44f + headOffsetY), Size(w * 0.30f, h * 0.16f), style = Stroke(2.5f))
+val leftPaw = Path().apply {
+moveTo(w * 0.20f, h * 0.88f)
+lineTo(w * 0.26f, h * 0.72f)
+lineTo(w * 0.32f, h * 0.88f)
+lineTo(w * 0.38f, h * 0.72f)
+lineTo(w * 0.43f, h * 0.88f)
+close()
 }
-
+val rightPaw = Path().apply {
+moveTo(w * 0.57f, h * 0.88f)
+lineTo(w * 0.62f, h * 0.72f)
+lineTo(w * 0.68f, h * 0.88f)
+lineTo(w * 0.74f, h * 0.72f)
+lineTo(w * 0.80f, h * 0.88f)
+close()
+}
+drawPath(leftPaw, DuckOrange)
+drawPath(leftPaw, DuckOutline, style = Stroke(2.5f))
+drawPath(rightPaw, DuckOrange)
+drawPath(rightPaw, DuckOutline, style = Stroke(2.5f))
+}
+}
 @Composable
 fun DuckFootprintIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val footprint = Path().apply {
-            moveTo(w * 0.50f, h * 0.88f)
-            lineTo(w * 0.16f, h * 0.36f)
-            lineTo(w * 0.34f, h * 0.42f)
-            lineTo(w * 0.50f, h * 0.16f)
-            lineTo(w * 0.66f, h * 0.42f)
-            lineTo(w * 0.84f, h * 0.36f)
-            close()
-        }
-        drawPath(footprint, DuckOrange)
-        drawPath(footprint, DuckOutline, style = Stroke(2f))
-    }
+Canvas(modifier = modifier) {
+val w = size.width
+val h = size.height
+val footprint = Path().apply {
+moveTo(w * 0.50f, h * 0.88f)
+lineTo(w * 0.16f, h * 0.36f)
+lineTo(w * 0.34f, h * 0.42f)
+lineTo(w * 0.50f, h * 0.16f)
+lineTo(w * 0.66f, h * 0.42f)
+lineTo(w * 0.84f, h * 0.36f)
+close()
 }
-
+drawPath(footprint, DuckOrange)
+drawPath(footprint, DuckOutline, style = Stroke(2f))
+}
+}
 @Composable
 fun SwimmingDuckIcon(isQuacking: Boolean, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        drawLine(Color(0xFF4CC9F0), Offset(w * 0.1f, h * 0.82f), Offset(w * 0.9f, h * 0.82f), strokeWidth = 3f)
-        drawOval(CardCream, Offset(w * 0.15f, h * 0.42f), Size(w * 0.62f, h * 0.38f))
-        drawCircle(CardCream, radius = w * 0.22f, center = Offset(w * 0.65f, h * 0.34f))
-        drawCircle(DuckOutline, radius = w * 0.035f, center = Offset(w * 0.70f, h * 0.30f))
-        if (isQuacking) {
-            drawOval(DuckOrange, Offset(w * 0.80f, h * 0.26f), Size(w * 0.20f, h * 0.10f))
-            drawOval(DuckOrange, Offset(w * 0.79f, h * 0.38f), Size(w * 0.18f, h * 0.08f))
-        } else {
-            drawOval(DuckOrange, Offset(w * 0.80f, h * 0.32f), Size(w * 0.20f, h * 0.10f))
-        }
-    }
+Canvas(modifier = modifier) {
+val w = size.width
+val h = size.height
+drawLine(Color(0xFF4CC9F0), Offset(w * 0.1f, h * 0.82f), Offset(w * 0.9f, h * 0.82f), strokeWidth = 3f)
+drawOval(CardCream, Offset(w * 0.15f, h * 0.42f), Size(w * 0.62f, h * 0.38f))
+drawCircle(CardCream, radius = w * 0.22f, center = Offset(w * 0.65f, h * 0.34f))
+drawCircle(DuckOutline, radius = w * 0.035f, center = Offset(w * 0.70f, h * 0.30f))
+if (isQuacking) {
+drawOval(DuckOrange, Offset(w * 0.80f, h * 0.26f), Size(w * 0.20f, h * 0.10f))
+drawOval(DuckOrange, Offset(w * 0.79f, h * 0.38f), Size(w * 0.18f, h * 0.08f))
+} else {
+drawOval(DuckOrange, Offset(w * 0.80f, h * 0.32f), Size(w * 0.20f, h * 0.10f))
 }
-
+}
+}
 fun launchHdmi(context: Context, inputId: String) {
-    try {
-        val uri = TvContract.buildChannelUriForPassthroughInput(inputId)
-        context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: Exception) {
-        context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
+try {
+val uri = TvContract.buildChannelUriForPassthroughInput(inputId)
+context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+} catch (_: Exception) {
+context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
 }
